@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RB // AERO — Wind-Tunnel Telemetry Showcase</title>
+  <meta name="description" content="Formula 1 1:1 full-scale wind-tunnel scrollytelling showcase featuring laminar vortex conditioning, ground-effect Venturi suction, and active DRS airflow transition." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000000'/%3E%3Cpolygon points='13,5 18,5 12,27 7,27' fill='%23E10600'/%3E%3Cpolygon points='21,5 26,5 20,27 15,27' fill='%23FFD300'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-loading">
+  <!-- Subtle 2.5% film-grain overlay (pointer-events: none, no mix-blend-mode) -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Minimal Preloader Calibration Overlay -->
+  <div id="preloader" class="preloader" role="status" aria-live="polite" aria-label="Loading wind-tunnel sequence">
+    <div class="preloader-frame">
+      <span class="crosshair crosshair-tl" aria-hidden="true">+</span>
+      <span class="crosshair crosshair-tr" aria-hidden="true">+</span>
+      <span class="crosshair crosshair-bl" aria-hidden="true">+</span>
+      <span class="crosshair crosshair-br" aria-hidden="true">+</span>
+
+      <div class="preloader-header">
+        <span class="brand-tag">RB <span class="accent-red">//</span> AERO</span>
+        <span class="mono-dim">MILTON KEYNES · RUN 04</span>
+      </div>
+
+      <div class="preloader-metric-row">
+        <span class="preloader-label">CALIBRATING WIND TUNNEL SEQUENCE</span>
+        <span id="preloader-percent" class="preloader-percent tabular">00%</span>
+      </div>
+
+      <div class="preloader-bar-track" aria-hidden="true">
+        <div id="preloader-bar" class="preloader-bar-fill"></div>
+      </div>
+
+      <div class="preloader-footer">
+        <span id="preloader-status" class="mono-dim">BUFFERING WEBP TELEMETRY FRAMES</span>
+        <span id="preloader-count" class="mono-dim tabular">000 / 239</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pinned Wind-Tunnel Scrollytelling Stage -->
+  <main id="top">
+    <section id="scroll-stage" class="scroll-stage" aria-label="Wind-Tunnel Aerodynamics Sequence">
+      <div class="stage-viewport">
+        <!-- Full-Viewport Preloaded WebP Sequence Canvas -->
+        <canvas id="tunnel-canvas" class="tunnel-canvas" aria-label="Formula 1 wind tunnel smoke visualization"></canvas>
+
+        <!-- Studio-Lit 3-Layer Lowkey F1 Monumental Background Typography (Strictly Above 30% Band) -->
+        <div class="bg-wordmark-wrap" aria-hidden="true">
+          <div id="wordmark-kicker" class="wordmark-kicker is-red">STAGE 01 · AERODYNAMIC BASELINE</div>
+          <div class="wordmark-stack">
+            <div id="wm-rb21" class="bg-wordmark is-f1-red">RB21</div>
+            <div id="wm-vortex" class="bg-wordmark is-f1-cyan">VORTEX</div>
+            <div id="wm-drs" class="bg-wordmark is-f1-yellow">DRS OPEN</div>
+          </div>
+        </div>
+
+        <!-- Subtle Outer Edge Vignette (Seamless Frame Melt into #000000) -->
+        <div class="stage-vignette" aria-hidden="true"></div>
+
+        <!-- Rect-Locked Open CAD-Blueprint Callout Overlay (Synced to drawX/drawY/drawW/drawH) -->
+        <div id="callout-layer" class="callout-layer" aria-hidden="false">
+          <svg
+            id="callout-svg"
+            class="callout-svg"
+            viewBox="0 0 1000 562.5"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <!-- Pin 1: Front Wing — Horizontal CAD datum shelf (right of knee) -> diagonal knee -> target (190, 354.4) -->
+            <g id="svg-pin-1" class="svg-pin">
+              <polyline
+                id="line-pin-1"
+                class="callout-leader"
+                points="360,466 216,466 190,416 190,354.4"
+                fill="none"
+              />
+              <g class="callout-reticle" transform="translate(190, 354.4)">
+                <rect x="-4.5" y="-4.5" width="9" height="9" fill="none" stroke="#FFD300" stroke-width="0.9" />
+                <rect x="-1.4" y="-1.4" width="2.8" height="2.8" fill="#FFD300" />
+              </g>
+            </g>
+
+            <!-- Pin 2: Venturi Floor — Horizontal CAD datum shelf (left of knee) -> diagonal knee -> target (490, 371.25) -->
+            <g id="svg-pin-2" class="svg-pin">
+              <polyline
+                id="line-pin-2"
+                class="callout-leader"
+                points="310,466 462,466 490,418 490,371.25"
+                fill="none"
+              />
+              <g class="callout-reticle" transform="translate(490, 371.25)">
+                <rect x="-4.5" y="-4.5" width="9" height="9" fill="none" stroke="#FFD300" stroke-width="0.9" />
+                <rect x="-1.4" y="-1.4" width="2.8" height="2.8" fill="#FFD300" />
+              </g>
+            </g>
+
+            <!-- Pin 3: DRS Actuator — Horizontal CAD datum shelf (right of DRS OPEN) -> diagonal knee -> target (785, 258.75) -->
+            <g id="svg-pin-3" class="svg-pin">
+              <polyline
+                id="line-pin-3"
+                class="callout-leader"
+                points="940,137.25 799,137.25 785,170 785,258.75"
+                fill="none"
+              />
+              <g class="callout-reticle" transform="translate(785, 258.75)">
+                <rect x="-4.5" y="-4.5" width="9" height="9" fill="none" stroke="#FFD300" stroke-width="0.9" />
+                <rect x="-1.4" y="-1.4" width="2.8" height="2.8" fill="#FFD300" />
+              </g>
+            </g>
+          </svg>
+
+          <!-- Open Un-Boxed CAD Callouts Seated Flush on Their SVG Datum Shelves -->
+          <article id="card-pin-1" class="callout-open callout-open-1">
+            <span class="callout-badge tabular">1</span>
+            <div class="callout-body">
+              <div class="callout-title">FRONT WING</div>
+              <div class="callout-desc">LAMINAR FLOW CONDITIONING</div>
+            </div>
+          </article>
+
+          <article id="card-pin-2" class="callout-open callout-open-2">
+            <span class="callout-badge tabular">2</span>
+            <div class="callout-body">
+              <div class="callout-title">VENTURI FLOOR</div>
+              <div class="callout-desc">PEAK GROUND-EFFECT SUCTION</div>
+            </div>
+          </article>
+
+          <article id="card-pin-3" class="callout-open callout-open-3">
+            <span class="callout-badge tabular">3</span>
+            <div class="callout-body">
+              <div class="callout-title">DRS ACTUATOR</div>
+              <div class="callout-desc">ACTIVE DRAG REDUCTION</div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Minimal Architectural Perimeter HUD Chrome -->
+        <div class="hud-chrome">
+          <!-- Whisper-Thin Corner Calibration Crosshairs -->
+          <span class="stage-crosshair sc-tl" aria-hidden="true">+</span>
+          <span class="stage-crosshair sc-tr" aria-hidden="true">+</span>
+          <span class="stage-crosshair sc-bl" aria-hidden="true">+</span>
+          <span class="stage-crosshair sc-br" aria-hidden="true">+</span>
+
+          <!-- Top-Left Identity + Frameless Minimal Audio Toggle -->
+          <header class="hud-top-left">
+            <div class="hud-brand-lockup">
+              <span class="hud-brand-main">RB <span class="accent-red">//</span> AERO</span>
+              <span class="hud-brand-sub">WIND TUNNEL · SPEC 2026</span>
+            </div>
+            <span class="hud-v-rule" aria-hidden="true"></span>
+            <button
+              id="audio-toggle"
+              class="audio-btn"
+              type="button"
+              aria-pressed="false"
+              aria-label="Toggle wind-tunnel airflow synthesizer"
+            >
+              <span class="audio-eq" aria-hidden="true">
+                <i class="eq-bar"></i>
+                <i class="eq-bar"></i>
+                <i class="eq-bar"></i>
+              </span>
+              <span id="audio-label">[ AUDIO: OFF ]</span>
+            </button>
+          </header>
+
+          <!-- Top-Right Frameless Slanted Diagonal Hatch Progress Meter -->
+          <div class="hud-top-right" aria-label="Wind-tunnel scrub progress">
+            <div class="hatch-meta-row">
+              <span id="phase-tag" class="phase-tag">01 // BASELINE</span>
+              <span id="progress-percent" class="progress-percent tabular">00%</span>
+            </div>
+            <svg
+              id="hatch-meter"
+              class="hatch-svg"
+              viewBox="0 0 184 16"
+              width="184"
+              height="16"
+              role="img"
+              aria-label="Progress indicator bars"
+            >
+              <!-- 20 slanted diagonal hatch bars populated by JS -->
+            </svg>
+          </div>
+
+          <!-- Left-Edge Vertical Micro-Metadata -->
+          <aside class="hud-left-rail" aria-hidden="true">
+            <span class="vertical-meta">MILTON KEYNES // WIND TUNNEL // 1:1 FULL SCALE // RUN 04</span>
+          </aside>
+
+          <!-- Bottom-Left Minimal Scroll Indicator & Sequence Meta -->
+          <div class="hud-bottom-left">
+            <div id="scroll-cue" class="scroll-cue">
+              <span class="scroll-line-track" aria-hidden="true">
+                <span class="scroll-line-pulse"></span>
+              </span>
+              <span class="scroll-cue-label">SCROLL TO INITIATE AIRFLOW</span>
+            </div>
+
+            <div class="sequence-meta tabular">
+              <span>FRAME <strong id="hud-frame-index">001</strong>/<span id="hud-frame-total">239</span></span>
+              <span class="meta-sep">//</span>
+              <span>SEAM <strong id="hud-drs-seam">50.2%</strong></span>
+            </div>
+
+            <!-- Only displayed when prefers-reduced-motion: reduce is active -->
+            <div id="reduced-motion-nav" class="reduced-motion-nav" role="group" aria-label="Inspect aerodynamic stages">
+              <button type="button" class="rm-btn is-active" data-progress="0.00">[ 01 BASELINE ]</button>
+              <button type="button" class="rm-btn" data-progress="0.42">[ 02 VORTEX ]</button>
+              <button type="button" class="rm-btn" data-progress="0.82">[ 03 DRS OPEN ]</button>
+            </div>
+          </div>
+
+          <!-- Bottom-Right Minimal Opaque #07080C Digital F1 Speedometer & 15-LED Shift Cluster -->
+          <aside class="telemetry-cluster" aria-label="Live Formula 1 aerodynamic telemetry">
+            <span class="crosshair crosshair-tl" aria-hidden="true">+</span>
+            <span class="crosshair crosshair-tr" aria-hidden="true">+</span>
+            <span class="crosshair crosshair-bl" aria-hidden="true">+</span>
+            <span class="crosshair crosshair-br" aria-hidden="true">+</span>
+
+            <!-- Frameless 15-LED F1 Shift Light Strip -->
+            <div class="shift-bar-wrap">
+              <div id="shift-leds" class="shift-leds" role="img" aria-label="RPM shift indicator lights">
+                <!-- 15 frameless LEDs injected by JS -->
+              </div>
+              <div class="shift-rpm-meta tabular">
+                <strong id="telemetry-rpm">08,400</strong>
+                <span>RPM</span>
+              </div>
+            </div>
+
+            <!-- Open Un-Boxed Primary Speed + Gear + DRS Bar -->
+            <div class="telemetry-primary">
+              <div class="speed-block">
+                <div class="speed-figure-row">
+                  <span id="telemetry-speed" class="speed-value tabular">164</span>
+                  <span class="speed-unit">KM/H</span>
+                </div>
+                <div class="red-stat-rule" aria-hidden="true"></div>
+              </div>
+
+              <div class="gear-drs-col">
+                <div class="gear-open">
+                  <span class="micro-label">GEAR</span>
+                  <span class="gear-value tabular"><em class="gear-prefix">G</em><span id="telemetry-gear">4</span></span>
+                </div>
+                <div id="drs-badge" class="drs-strip is-closed">
+                  <span class="drs-dot" aria-hidden="true"></span>
+                  <span id="drs-text">DRS CLOSED</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Open Aero Telemetry + Dynamic Rear-Wing Airflow SVG -->
+            <div class="telemetry-aero-row">
+              <div class="aero-metric">
+                <span class="micro-label">DOWNFORCE</span>
+                <span class="aero-val tabular"><strong id="telemetry-downforce">1,480</strong> <em>KG</em></span>
+              </div>
+              <div class="aero-metric">
+                <span class="micro-label">DRAG COEFF</span>
+                <span class="aero-val tabular"><strong id="telemetry-cd">0.96</strong> <em>Cd</em></span>
+              </div>
+              <div class="wing-widget" aria-label="Rear wing DRS flap angle">
+                <svg class="wing-svg" viewBox="0 0 80 38" width="80" height="38" fill="none">
+                  <!-- Dynamic wake/laminar airflow lines behind rear wing -->
+                  <path id="wing-flow-1" d="M54 14 Q65 9 76 16" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+                  <path id="wing-flow-2" d="M54 23 Q65 28 76 21" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+                  <!-- Minimal endplate outline -->
+                  <path d="M10 33 L16 10 L51 10" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+                  <!-- Fixed lower mainplane -->
+                  <path d="M15 27 Q32 27 48 22" stroke="#FFFFFF" stroke-width="2" stroke-linecap="square" />
+                  <!-- Pivoting upper DRS flap (34deg -> 4deg around hinge 48,15) -->
+                  <g id="drs-flap-group" transform="rotate(34 48 15)">
+                    <path id="drs-flap-blade" d="M18 15 Q34 15 48 15" stroke="#E10600" stroke-width="2.4" stroke-linecap="square" />
+                  </g>
+                  <!-- Actuator hinge -->
+                  <rect x="46.5" y="13.5" width="3" height="3" fill="#FFD300" />
+                </svg>
+                <span id="wing-angle-readout" class="wing-angle tabular">34°</span>
+              </div>
+            </div>
+
+            <!-- Ultra-Slim Integrated Edge Throttle Bar -->
+            <div class="throttle-row">
+              <span class="micro-label">THR</span>
+              <div id="throttle-bars" class="throttle-bars" aria-hidden="true">
+                <!-- 16 slim micro-segments injected by JS -->
+              </div>
+              <span id="throttle-pct" class="throttle-pct tabular">00%</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Checkered Motorsport Divider Band (18px Pure CSS, Scrubbed Horizontal Glide) -->
+    <div id="checkered-divider" class="checkered-divider" aria-hidden="true"></div>
+
+    <!-- Below-the-Fold Minimalist Light Swiss Editorial Band (#F3F3F0) -->
+    <section class="editorial-section" aria-labelledby="editorial-headline">
+      <div class="container">
+        <div class="editorial-eyebrow-row">
+          <span class="eyebrow-tag dark-ink">02 // AERODYNAMIC ARCHITECTURE</span>
+          <span class="eyebrow-tag dark-ink-muted">MILTON KEYNES · 1:1 ROLLING ROAD</span>
+        </div>
+        <div class="swiss-rule swiss-rule-dark js-draw-rule" aria-hidden="true"></div>
+
+        <div class="editorial-grid">
+          <div class="editorial-headline-col">
+            <h1 id="editorial-headline" class="editorial-headline">
+              <span class="reveal-mask"><span class="reveal-line">NOT JUST SPEED&nbsp;—</span></span>
+              <span class="reveal-mask"><span class="reveal-line">AERODYNAMICS</span></span>
+              <span class="reveal-mask"><span class="reveal-line">AT 352&nbsp;KM/H</span></span>
+            </h1>
+          </div>
+
+          <div class="editorial-copy-col js-editorial-copy">
+            <p class="editorial-lead">
+              Every millimeter of carbon bodywork is sculpted to choreograph invisible air. Through high-speed sweepers, outwash front-wing cascades seal the Venturi tunnels to pull <strong>2,340&nbsp;kg</strong> of ground-effect suction directly onto the asphalt.
+            </p>
+            <p class="editorial-body">
+              The instant the rear-wing DRS actuator collapses the upper plane from 34° to 4°, high-drag trailing vortices flatten into razor-straight laminar ribbons—shedding 41.3% of aerodynamic resistance on the surge to 352&nbsp;km/h.
+            </p>
+          </div>
+        </div>
+        <div class="swiss-rule swiss-rule-dark js-draw-rule" aria-hidden="true"></div>
+
+        <div class="editorial-metrics-grid">
+          <div class="editorial-stat">
+            <span class="stat-index">A // PEAK DRS VELOCITY</span>
+            <div class="stat-number-row">
+              <span
+                class="stat-number tabular js-count-up"
+                data-from="164"
+                data-to="352"
+                data-decimals="0"
+                data-comma="false"
+              >352</span>
+              <span class="stat-unit">KM/H</span>
+            </div>
+            <div class="red-stat-rule js-draw-rule" aria-hidden="true"></div>
+            <p class="stat-caption">+98 KM/H straight-line surge post-seam activation</p>
+          </div>
+
+          <div class="editorial-stat">
+            <span class="stat-index">B // PEAK GROUND SUCTION</span>
+            <div class="stat-number-row">
+              <span
+                class="stat-number tabular js-count-up"
+                data-from="920"
+                data-to="2340"
+                data-decimals="0"
+                data-comma="true"
+              >2,340</span>
+              <span class="stat-unit">KG</span>
+            </div>
+            <div class="red-stat-rule js-draw-rule" aria-hidden="true"></div>
+            <p class="stat-caption">2.9× dry chassis weight pinned via Venturi underbody</p>
+          </div>
+
+          <div class="editorial-stat">
+            <span class="stat-index">C // DRAG COEFFICIENT DROP</span>
+            <div class="stat-number-row">
+              <span
+                class="stat-number tabular js-count-up"
+                data-from="1.04"
+                data-to="0.61"
+                data-decimals="2"
+                data-comma="false"
+              >0.61</span>
+              <span class="stat-unit">Cd</span>
+            </div>
+            <div class="red-stat-rule js-draw-rule" aria-hidden="true"></div>
+            <p class="stat-caption">-41.3% drag reduction from 1.04 Cd high-downforce trim</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimalist Un-Boxed Dark Aero Spec Matrix (#050505) -->
+    <section class="bento-section" aria-labelledby="bento-heading">
+      <!-- Scrub-Drawn Curved SVG Racing-Line Contours + Subtle Ambient Airflow Filaments -->
+      <svg
+        class="bento-contours"
+        viewBox="0 0 1440 760"
+        preserveAspectRatio="xMidYMid slice"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path class="contour-path" d="M-80 120 C 260 120, 420 260, 740 240 C 1060 220, 1180 80, 1520 96" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+        <path class="contour-path" d="M-80 180 C 280 180, 430 320, 760 300 C 1080 280, 1190 145, 1520 160" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+        <path class="contour-path" d="M-80 240 C 300 240, 445 380, 780 360 C 1100 340, 1205 210, 1520 224" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+        <path class="contour-path" d="M-80 510 C 240 480, 480 580, 820 530 C 1120 485, 1260 410, 1520 440" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+        <path class="contour-path" d="M-80 575 C 260 545, 495 645, 835 595 C 1135 550, 1275 475, 1520 505" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+        <path class="contour-path" d="M-80 640 C 280 610, 510 710, 850 660 C 1150 615, 1290 540, 1520 570" stroke="rgba(255,255,255,0.045)" stroke-width="1" />
+
+        <!-- Subtle kinetic airflow pulse tracers along top & bottom contours -->
+        <path class="contour-filament is-red" d="M-80 120 C 260 120, 420 260, 740 240 C 1060 220, 1180 80, 1520 96" stroke="#E10600" stroke-width="1" />
+        <path class="contour-filament is-yellow" d="M-80 510 C 240 480, 480 580, 820 530 C 1120 485, 1260 410, 1520 440" stroke="#FFD300" stroke-width="1" />
+      </svg>
+
+      <div class="container bento-inner">
+        <div class="bento-header">
+          <div>
+            <span class="eyebrow-tag light-ink-muted">03 // TECHNICAL SPECIFICATION MATRIX</span>
+            <h2 id="bento-heading" class="bento-heading">
+              <span class="reveal-mask"><span class="reveal-line js-bento-title">AERO PACKAGE TELEMETRY</span></span>
+            </h2>
+          </div>
+          <span class="bento-meta-label">RUN 04 · 1440P FULL SCALE</span>
+        </div>
+
+        <!-- Unified Hairline-Divided Architectural Matrix (Zero Boxy Gaps) -->
+        <div class="bento-matrix">
+          <span class="crosshair crosshair-tl" aria-hidden="true">+</span>
+          <span class="crosshair crosshair-tr" aria-hidden="true">+</span>
+          <span class="crosshair crosshair-bl" aria-hidden="true">+</span>
+          <span class="crosshair crosshair-br" aria-hidden="true">+</span>
+
+          <article class="bento-card">
+            <div class="bento-card-top">
+              <span class="card-code">01 · FRONT WING</span>
+              <span class="card-index-dot" aria-hidden="true"></span>
+            </div>
+            <div class="card-metric-row">
+              <span class="card-metric tabular js-count-up" data-from="0" data-to="380" data-decimals="0" data-comma="false">380</span>
+              <span class="card-unit">KG LOAD</span>
+            </div>
+            <div class="red-stat-rule js-draw-rule" aria-hidden="true"></div>
+            <h3 class="card-title">LAMINAR OUTWASH CASCADE</h3>
+            <p class="card-desc">
+              Four-element front mainplane and endplate footplates direct turbulent tire wake outboard, feeding clean energized air into the sidepod undercut.
+            </p>
+            <div class="card-spec-footer tabular">
+              <span>Y250 SEAL</span>
+              <span>+14.2% FLOW</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-card-top">
+              <span class="card-code">02 · VENTURI FLOOR</span>
+              <span class="card-index-dot" aria-hidden="true"></span>
+            </div>
+            <div class="card-metric-row">
+              <span class="card-metric tabular js-count-up" data-from="0" data-to="-3.8" data-decimals="1" data-comma="false">-3.8</span>
+              <span class="card-unit">KPA THROAT</span>
+            </div>
+            <div class="red-stat-rule js-draw-rule" aria-hidden="true"></div>
+            <h3 class="card-title">GROUND-EFFECT SUCTION</h3>
+            <p class="card-desc">
+              Dual sculpted carbon tunnels accelerate sub-chassis air through the minimum ride-height throat, producing 62% of peak aerodynamic load with minimal drag.
+            </p>
+            <div class="card-spec-footer tabular">
+              <span>RIDE HEIGHT</span>
+              <span>18.5 MM</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-card-top">
+              <span class="card-code">03 · DRS ACTUATOR</span>
+              <span class="card-index-dot is-yellow" aria-hidden="true"></span>
+            </div>
+            <div class="card-metric-row">
+              <span class="card-metric tabular js-count-up" data-from="0" data-to="85" data-decimals="0" data-comma="false">85</span>
+              <span class="card-unit">MM SLOT GAP</span>
+            </div>
+            <div class="red-stat-rule js-draw-rule" aria-hidden="true"></div>
+            <h3 class="card-title">ACTIVE DRAG REDUCTION</h3>
+            <p class="card-desc">
+              Hydraulic upper-flap pivot rotates 30° open in under 120ms, stalling rear wing vortices and cutting total downforce from 2,340 kg to 920 kg.
+            </p>
+            <div class="card-spec-footer tabular">
+              <span>FLAP DELTA</span>
+              <span>34° → 04°</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-card-top">
+              <span class="card-code">04 · CFD CORRELATION</span>
+              <span class="card-index-dot is-cyan" aria-hidden="true"></span>
+            </div>
+            <div class="card-metric-row">
+              <span class="card-metric tabular js-count-up" data-from="0" data-to="99.4" data-decimals="1" data-comma="false">99.4</span>
+              <span class="card-unit">% PARITY</span>
+            </div>
+            <div class="red-stat-rule js-draw-rule" aria-hidden="true"></div>
+            <h3 class="card-title">ROLLING-ROAD TELEMETRY</h3>
+            <p class="card-desc">
+              Full-scale smoke-rake visualization locked to 24fps telemetry capture, verifying boundary-layer attachment from 164 km/h baseline to 352 km/h Vmax.
+            </p>
+            <div class="card-spec-footer tabular">
+              <span>REYNOLDS NO.</span>
+              <span>8.4 × 10⁶</span>
+            </div>
+          </article>
+        </div>
+
+        <footer class="bento-footer">
+          <div class="footer-colophon">
+            <span class="hud-brand-main">RB <span class="accent-red">//</span> AERO</span>
+            <span class="mono-dim">MILTON KEYNES WIND TUNNEL ARCHIVE · RUN 04 · 239-FRAME SEQUENCE</span>
+          </div>
+          <button id="replay-btn" class="replay-btn" type="button">
+            <span class="replay-btn-text">[ REPLAY WIND TUNNEL ]</span>
+          </button>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Exact CDNs: GSAP 3.12+, ScrollTrigger, Lenis 1.1+ -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="main.js" defer></script>
+</body>
+</html>
