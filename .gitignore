@@ -5,3 +5,8 @@ Thumbs.db
 *~
 .vscode/
 .idea/
+
+# Local source videos & internal agent instructions
+CLIP1.mp4
+CLIP2.mp4
+AGENTS.md
